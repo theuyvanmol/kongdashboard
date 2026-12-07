@@ -660,6 +660,12 @@
   .client-row input{ width:100%; }
   .named-row input{ flex:1; }
   .named-row input.price-input{ flex:0 0 90px; }
+  .op-table th{ padding:6px 8px; font-size:11px; text-transform:uppercase; letter-spacing:.8px; color:var(--text-3); text-align:center; }
+  .op-table td{ padding:5px 6px; border-top:1px solid rgba(255,255,255,.07); text-align:center; }
+  .op-table td:first-child{ text-align:left; }
+  .op-table input{ width:84px; text-align:right; }
+  .op-table input.op-diff{ border-color:#f5a623 !important; color:#f5a623; }
+  .op-note{ font-size:10.5px; color:#f5a623; display:block; }
 
   ::-webkit-scrollbar{ width:8px; }
   ::-webkit-scrollbar-thumb{ background:rgba(255,255,255,0.18); border-radius:10px; }
@@ -1000,6 +1006,7 @@
       <button class="btn ghost" id="settingsBtn" title="Sync settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9c.14.31.22.65.23 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
       </button>
+      <button class="btn ghost" id="onlinePricingBtn">Online pricing</button>
       <button class="btn ghost" id="manageProductsBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
         <span data-i18n="btnProducts">Products</span>
@@ -1745,6 +1752,20 @@
       <button class="btn primary" id="pillarAddBtn" style="flex:0 0 auto;">Add</button>
     </div>
     <div class="modal-actions"><button class="btn primary" id="pillarDone">Done</button></div>
+  </div>
+</div>
+
+<!-- Online pricing modal (Website / Shopee / TikTok — always RRP-based, never the studio split price) -->
+<div class="overlay" id="onlinePricingOverlay">
+  <div class="glass modal" style="width:720px;max-width:96vw;">
+    <h3>Online pricing</h3>
+    <div style="font-size:12.5px;color:var(--text-3);margin-bottom:10px;">Website, Shopee and TikTok sell at the full <b>RRP</b> — never the studio trade price. Leave a channel blank to follow the RRP, or type a price to adjust it (it will be flagged when it differs from RRP).</div>
+    <div id="opSetup" style="display:none;" class="task-empty"></div>
+    <div style="overflow:auto;max-height:60vh;"><table class="op-table" style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead><tr><th style="text-align:left;">Product</th><th>RRP ฿</th><th>Website ฿</th><th>Shopee ฿</th><th>TikTok ฿</th></tr></thead>
+      <tbody id="opRows"></tbody>
+    </table></div>
+    <div class="modal-actions"><button class="btn primary" id="opDone">Done</button></div>
   </div>
 </div>
 
@@ -5637,6 +5658,78 @@ function renderProductManageRows(){
     });
   });
 }
+
+// ---------- Online pricing (Website / Shopee / TikTok) ----------
+// Isolated module: own `kong_online_prices` table, single-row upserts only. Never touches studio
+// prices (state.products[].price), invoices, or TABLE_MAP/loadState. Channels sell at RRP, not the
+// studio trade price; a channel row only exists when someone deliberately adjusts it.
+const OP_CHANNELS = ['Website','Shopee','TikTok'];
+const OP_DEFAULT_RRP = { 'Rapid Cream 15g':399,'Rapid Cream 30g':499,'Instant Spray':499,'Glow Balm 20g':399,'Glow Balm 50g':499,'Glow Aftercare Lotion':399,'Advanced Soap':399,'Glow Kit':1199,'Glow Aftercare Kit':1199,'Defend Sun Lotion':499,'Defend Sun Lotion SPF50':499,'Supreme Butter':799,'Soothing Butter':799,'Soothing Butter 20g':299,'New Tattoo Kit':599 };
+const OP_SETUP_SQL = `create table if not exists public.kong_online_prices (
+  id text primary key,
+  channel text not null,
+  product_id text not null,
+  price numeric not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.kong_online_prices enable row level security;
+create policy "kong_online_prices all" on public.kong_online_prices for all using (true) with check (true);`;
+const opState = { rows:{}, missing:false, loaded:false };   // rows: 'channel|productId' -> price
+async function opLoad(){
+  try{
+    const { data, error } = await sb.from('kong_online_prices').select('*');
+    if(error) throw error;
+    opState.rows = {}; (data||[]).forEach(r=>{ opState.rows[r.channel+'|'+r.product_id] = Number(r.price); });
+    opState.missing = false;
+  }catch(e){ console.warn('online prices not available', e); opState.missing = true; }
+  opState.loaded = true;
+}
+function opRrp(p){ const v = opState.rows['RRP|'+p.id]; return v!=null ? v : (OP_DEFAULT_RRP[p.name]!=null ? OP_DEFAULT_RRP[p.name] : null); }
+// the price a channel actually sells at: its own adjustment if set, otherwise the RRP
+function onlinePrice(channel, p){ const v = opState.rows[channel+'|'+p.id]; return v!=null ? v : opRrp(p); }
+async function opSave(channel, productId, value){
+  const key = channel+'|'+productId;
+  if(value==null){
+    delete opState.rows[key];
+    const { error } = await sb.from('kong_online_prices').delete().eq('id', key);
+    if(error){ console.error(error); alert('Could not save — try again.'); }
+  } else {
+    opState.rows[key] = value;
+    const { error } = await sb.from('kong_online_prices').upsert({ id:key, channel, product_id:productId, price:value, updated_at:new Date().toISOString() });
+    if(error){ console.error(error); alert('Could not save — has the one-time setup been run?'); }
+  }
+}
+function renderOnlinePricing(){
+  const setup = document.getElementById('opSetup');
+  if(opState.missing){
+    setup.style.display='block';
+    setup.innerHTML = `<b>One-time setup needed:</b> online pricing needs its own table in Supabase. Open Supabase → SQL Editor, paste this, press Run, then reopen this window.<div style="margin:10px 0;"><button type="button" class="btn small" id="opCopySql">Copy SQL</button></div><pre style="white-space:pre-wrap;font-size:11px;text-align:left;">${escapeHtml(OP_SETUP_SQL)}</pre>`;
+    const cb=document.getElementById('opCopySql');
+    cb.addEventListener('click', async ()=>{ try{ await navigator.clipboard.writeText(OP_SETUP_SQL); cb.textContent='Copied!'; }catch(e){ cb.textContent='Select the text below and copy it'; } });
+  } else setup.style.display='none';
+  document.getElementById('opRows').innerHTML = state.products.map(p=>{
+    const rrp = opRrp(p);
+    const cells = OP_CHANNELS.map(ch=>{
+      const own = opState.rows[ch+'|'+p.id];
+      const diff = own!=null && rrp!=null && own!==rrp;
+      return `<td><input type="number" min="0" step="1" class="op-in ${diff?'op-diff':''}" data-ch="${ch}" data-p="${p.id}" value="${own!=null?own:''}" placeholder="${rrp!=null?rrp:'—'}">${diff?'<span class="op-note">differs from RRP</span>':''}</td>`;
+    }).join('');
+    return `<tr><td>${escapeHtml(p.name)}</td><td><input type="number" min="0" step="1" class="op-in" data-ch="RRP" data-p="${p.id}" value="${rrp!=null?rrp:''}" placeholder="RRP"></td>${cells}</tr>`;
+  }).join('');
+  document.querySelectorAll('#opRows .op-in').forEach(inp=>{
+    inp.addEventListener('change', async ()=>{
+      const raw = inp.value.trim();
+      const v = raw==='' ? null : Math.round(parseFloat(raw));
+      if(raw!=='' && (isNaN(v) || v<0)){ renderOnlinePricing(); return; }
+      await opSave(inp.dataset.ch, inp.dataset.p, v);
+      renderOnlinePricing();
+    });
+  });
+}
+const opOverlay = document.getElementById('onlinePricingOverlay');
+document.getElementById('onlinePricingBtn').addEventListener('click', async ()=>{ opOverlay.classList.add('show'); renderOnlinePricing(); await opLoad(); renderOnlinePricing(); });
+document.getElementById('opDone').addEventListener('click', ()=> opOverlay.classList.remove('show'));
+opOverlay.addEventListener('click', e=>{ if(e.target===opOverlay) opOverlay.classList.remove('show'); });
 document.getElementById('manageProductsBtn').addEventListener('click', ()=>{ renderProductManageRows(); productsModal.classList.add('show'); });
 document.getElementById('productsDone').addEventListener('click', ()=> productsModal.classList.remove('show'));
 productsModal.addEventListener('click', (e)=>{ if(e.target===productsModal) productsModal.classList.remove('show'); });
