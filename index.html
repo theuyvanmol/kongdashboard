@@ -660,6 +660,41 @@
   .client-row input{ width:100%; }
   .named-row input{ flex:1; }
   .named-row input.price-input{ flex:0 0 90px; }
+
+  /* Reporting */
+  .rp-kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px; }
+  .rp-kpi{ padding:16px 18px; }
+  .rp-kpi .k-l{ font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--text-3); }
+  .rp-kpi .k-v{ font-size:28px; font-weight:800; margin-top:4px; background:linear-gradient(90deg,var(--mint),var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .rp-kpi .k-s{ font-size:12px; color:var(--text-2); margin-top:2px; }
+  .rp-card{ padding:18px 20px; margin-bottom:16px; }
+  .rp-card h3{ margin:0 0 4px; font-size:16px; }
+  .rp-card .rp-sub{ font-size:12px; color:var(--text-3); margin-bottom:12px; }
+  .rp-grid2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px; }
+  .rp-months{ display:flex; align-items:flex-end; gap:10px; height:200px; position:relative; padding-top:8px; border-bottom:1px solid rgba(255,255,255,.12); }
+  .rp-goal{ position:absolute; left:0; right:0; border-top:2px dashed var(--amber); }
+  .rp-goal span{ position:absolute; right:0; top:-18px; font-size:11px; color:var(--amber); }
+  .rp-mcol{ flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; min-width:0; }
+  .rp-mbar{ width:100%; max-width:54px; border-radius:8px 8px 0 0; background:linear-gradient(180deg,var(--mint),var(--violet)); min-height:2px; }
+  .rp-mval{ font-size:11px; font-weight:700; margin-bottom:3px; }
+  .rp-mlab{ display:flex; gap:10px; margin-top:6px; }
+  .rp-mlab div{ flex:1; text-align:center; font-size:11px; color:var(--text-3); }
+  .rp-row{ display:grid; grid-template-columns:150px 1fr 92px; gap:10px; align-items:center; font-size:12.5px; margin:6px 0; }
+  .rp-row .nm{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rp-track{ height:12px; background:rgba(255,255,255,.07); border-radius:7px; overflow:hidden; }
+  .rp-fill{ height:100%; border-radius:7px; background:linear-gradient(90deg,var(--mint),var(--violet)); }
+  .rp-fill.bad{ background:linear-gradient(90deg,var(--coral),var(--amber)); }
+  .rp-row .vl{ text-align:right; font-weight:700; }
+  .rp-seg{ display:flex; height:22px; border-radius:11px; overflow:hidden; margin:8px 0 10px; }
+  .rp-seg div{ display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#04101a; }
+  .rp-leg{ display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; color:var(--text-2); margin-bottom:6px; }
+  .rp-dot{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; }
+  .rp-list{ margin:6px 0 0; padding-left:20px; font-size:13px; line-height:1.65; color:var(--text-1,#eaf3ec); }
+  .rp-list li{ margin-bottom:3px; }
+  .rp-list b{ color:var(--mint); }
+  .rp-list.bad b{ color:var(--coral); }
+  .rp-tag{ display:inline-block; font-size:10.5px; padding:1px 8px; border-radius:10px; margin-left:6px; font-weight:700; color:#04101a; }
+  .rp-big{ font-size:44px; font-weight:800; line-height:1; background:linear-gradient(90deg,var(--amber),var(--coral)); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .op-table th{ padding:6px 8px; font-size:11px; text-transform:uppercase; letter-spacing:.8px; color:var(--text-3); text-align:center; }
   .op-table td{ padding:5px 6px; border-top:1px solid rgba(255,255,255,.07); text-align:center; }
   .op-table td:first-child{ text-align:left; }
@@ -975,6 +1010,10 @@
       <button class="tab" data-section="content">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         <span>Content Calendar</span>
+      </button>
+      <button class="tab" data-section="reporting">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+        <span>Reporting</span>
       </button>
       <button class="tab" data-section="feedback">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
@@ -1640,6 +1679,16 @@
   </div>
 
   <!-- ================= FEEDBACK SECTION ================= -->
+  <div class="app-section" id="section-reporting">
+    <div class="section-head">
+      <h2>Reporting</h2>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <select id="rpYear" class="task-filter"></select>
+      </div>
+    </div>
+    <div id="rpBody"></div>
+  </div>
+
   <div class="app-section" id="section-feedback">
     <div class="section-head"><h2>Feedback</h2></div>
     <div class="glass fb-card">
@@ -5347,6 +5396,192 @@ document.getElementById('fbSend').onclick = async ()=>{
   }catch(e){ st.textContent='Could not send: '+e.message; }
   btn.disabled=false;
 };
+
+// ---------- Reporting (read-only): yearly breakdown computed live from invoices ----------
+// Never writes anything. Online channels (Shopee/TikTok) and one-off events are split out from studios.
+const RP_GOAL = 100000;
+const rpIsOnline = n => /^(shopee|tik ?tok)/i.test(n);
+const rpIsEvent = n => /festival/i.test(n);
+const rpKey = n => /^trio works/i.test(n) ? 'Trio Works' : n;
+function rpBar(label, val, max, txt, bad){
+  return `<div class="rp-row"><div class="nm" title="${escapeHtml(label)}">${escapeHtml(label)}</div><div class="rp-track"><div class="rp-fill ${bad?'bad':''}" style="width:${max?Math.max(2,val/max*100):0}%"></div></div><div class="vl">${txt}</div></div>`;
+}
+function renderReporting(){
+  const sel = document.getElementById('rpYear');
+  const years = [...new Set(state.invoices.map(i=>(i.date||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  if(!years.length){ document.getElementById('rpBody').innerHTML='<div class="glass rp-card">No invoices yet.</div>'; return; }
+  if(!sel.dataset.ready || !years.includes(sel.value)){ sel.innerHTML = years.map(y=>`<option>${y}</option>`).join(''); sel.value = years.includes('2026')?'2026':years[0]; sel.dataset.ready='1'; }
+  const Y = sel.value;
+  const today = new Date(); const todayStr = todayISO();
+  const inv = state.invoices.filter(i=>(i.date||'').startsWith(Y));
+  const tot = i=>invoiceTotal(i);
+  const total = inv.reduce((a,i)=>a+tot(i),0);
+
+  // months
+  const mkeys = []; for(let m=1;m<=12;m++){ const k=Y+'-'+String(m).padStart(2,'0'); mkeys.push(k); }
+  const byM = {}; inv.forEach(i=>{ const k=i.date.slice(0,7); byM[k]=(byM[k]||0)+tot(i); });
+  const firstM = mkeys.find(k=>byM[k]!=null), lastM = [...mkeys].reverse().find(k=>byM[k]!=null);
+  const shown = mkeys.filter(k=>k>=firstM && k<=lastM);
+  const curKey = todayStr.slice(0,7);
+  const fullMonths = shown.filter(k=>k<curKey || Y<todayStr.slice(0,4));
+  const best = shown.reduce((b,k)=> (byM[k]||0)>(byM[b]||0)?k:b, shown[0]);
+  const last3 = fullMonths.slice(-3); const avg3 = last3.length ? last3.reduce((a,k)=>a+(byM[k]||0),0)/last3.length : 0;
+  const hit = shown.filter(k=>(byM[k]||0)>=RP_GOAL).length;
+
+  // channels / studios
+  const studios = {}, online = {rev:0,n:0}, event = {rev:0,n:0};
+  const prod = {};
+  inv.forEach(i=>{
+    const t = tot(i);
+    if(rpIsOnline(i.client)){ online.rev+=t; online.n++; }
+    else if(rpIsEvent(i.client)){ event.rev+=t; event.n++; }
+    else {
+      const k = rpKey(i.client);
+      const s_ = studios[k] = studios[k] || { name:k, rev:0, n:0, last:'', first:'9999', units:0, prods:{}, unpaid:0 };
+      s_.rev+=t; s_.n++; if(i.date>s_.last) s_.last=i.date; if(i.date<s_.first) s_.first=i.date; if(!i.paid) s_.unpaid+=t;
+      i.lines.forEach(l=>{ s_.units+=l.qty; s_.prods[l.productId]=(s_.prods[l.productId]||0)+l.qty; });
+    }
+    i.lines.forEach(l=>{
+      const p = productById(l.productId); if(!p) return;
+      const b = prod[p.id] = prod[p.id] || { name:p.name, units:0, rev:0, studios:new Set() };
+      b.units+=l.qty; b.rev+=p.price*l.qty; if(!rpIsOnline(i.client)&&!rpIsEvent(i.client)) b.studios.add(rpKey(i.client));
+    });
+  });
+  const days = d => Math.round((new Date(todayStr) - new Date(d))/86400000);
+  const SL = Object.values(studios).filter(x=>x.rev>0 || x.n>0).map(x=>({...x, ago:days(x.last), aov:x.n?x.rev/x.n:0}));
+  SL.forEach(x=>{ x.status = x.ago<=30?'active':x.ago<=60?'cooling':'dormant'; });
+  SL.sort((a,b)=>b.rev-a.rev);
+  const studioRev = SL.reduce((a,x)=>a+x.rev,0);
+  const nActive = SL.filter(x=>x.status==='active').length, nCool = SL.filter(x=>x.status==='cooling').length, nDorm = SL.filter(x=>x.status==='dormant');
+  const invoicedNames = new Set(SL.map(x=>x.name));
+  const knownNames = [...new Set(state.clients.map(c=>rpKey(c.name)).filter(n=>!rpIsOnline(n)&&!rpIsEvent(n)))];
+  const never = knownNames.filter(n=>!invoicedNames.has(n));
+  const repeaters = SL.filter(x=>x.n>=2).length;
+  const aovAll = inv.length ? total/inv.length : 0;
+  const top1 = SL[0], top3rev = SL.slice(0,3).reduce((a,x)=>a+x.rev,0);
+  const PL = Object.values(prod).map(b=>({...b, reach:b.studios.size})).sort((a,b)=>b.rev-a.rev);
+  const unpaid = inv.filter(i=>!i.paid);
+  const unpaidSum = unpaid.reduce((a,i)=>a+tot(i),0);
+  const money = n=>fmtTHB(n);
+  const k = n=> n>=1000 ? (Math.round(n/100)/10)+'k' : String(Math.round(n));
+  const pct = (a,b)=> b? Math.round(a/b*100) : 0;
+  const gap = Math.max(0, RP_GOAL - avg3);
+  const studioOnlyAov = SL.length ? studioRev/SL.reduce((a,x)=>a+x.n,0) : 0;
+  const extraOrders = studioOnlyAov ? Math.ceil(gap/studioOnlyAov) : 0;
+
+  // ---- sections ----
+  const kpis = `<div class="rp-kpis">
+    <div class="glass rp-kpi"><div class="k-l">${Y} revenue</div><div class="k-v">${money(total)}</div><div class="k-s">${inv.length} invoices · avg ${money(aovAll)}</div></div>
+    <div class="glass rp-kpi"><div class="k-l">Best month</div><div class="k-v">${money(byM[best]||0)}</div><div class="k-s">${monthLabel(best)} · ${pct(byM[best]||0,RP_GOAL)}% of goal</div></div>
+    <div class="glass rp-kpi"><div class="k-l">Last 3 full months avg</div><div class="k-v">${money(avg3)}</div><div class="k-s">goal ${money(RP_GOAL)} / month</div></div>
+    <div class="glass rp-kpi"><div class="k-l">Studios ordering</div><div class="k-v">${SL.length}</div><div class="k-s">${nActive} active in last 30 days</div></div>
+    <div class="glass rp-kpi"><div class="k-l">Repeat studios</div><div class="k-v">${pct(repeaters,SL.length)}%</div><div class="k-s">${repeaters} of ${SL.length} ordered 2+ times</div></div>
+    <div class="glass rp-kpi"><div class="k-l">Unpaid</div><div class="k-v">${money(unpaidSum)}</div><div class="k-s">${unpaid.length} invoice${unpaid.length===1?'':'s'}</div></div>
+  </div>`;
+
+  const maxM = Math.max(RP_GOAL*1.05, ...shown.map(k_=>byM[k_]||0));
+  const monthly = `<div class="glass rp-card"><h3>Monthly revenue vs ${money(RP_GOAL)} goal</h3><div class="rp-sub">${hit} of ${shown.length} months reached the goal${shown.includes(curKey)&&Y===todayStr.slice(0,4)?' · current month is still in progress':''}</div>
+    <div class="rp-months"><div class="rp-goal" style="bottom:${RP_GOAL/maxM*100}%"><span>Goal ${k(RP_GOAL)}</span></div>
+    ${shown.map(k_=>`<div class="rp-mcol"><div class="rp-mval">${k(byM[k_]||0)}</div><div class="rp-mbar" style="height:${(byM[k_]||0)/maxM*88}%"></div></div>`).join('')}</div>
+    <div class="rp-mlab">${shown.map(k_=>`<div>${monthLabel(k_).split(' ')[0].slice(0,3)}${k_===curKey&&Y===todayStr.slice(0,4)?'*':''}</div>`).join('')}</div></div>`;
+
+  const topS = SL.slice(0,10), maxS = topS[0]?topS[0].rev:1;
+  const studioBars = `<div class="glass rp-card"><h3>Top studios — ${Y}</h3><div class="rp-sub">Revenue and share of studio sales</div>
+    ${topS.map(x=>rpBar(x.name, x.rev, maxS, `${money(x.rev)} <span style="color:var(--text-3);font-weight:400">${pct(x.rev,studioRev)}%</span>`)).join('')}</div>`;
+
+  const maxP = PL[0]?PL[0].rev:1;
+  const prodBars = `<div class="glass rp-card"><h3>Products sold — by revenue</h3><div class="rp-sub">Units and how many studios buy each</div>
+    ${PL.map(b=>rpBar(b.name, b.rev, maxP, money(b.rev))).join('')}
+    <div style="font-size:11.5px;color:var(--text-3);margin-top:8px;">Units · studios buying: ${PL.map(b=>`${escapeHtml(b.name)} <b style="color:var(--text-2)">${b.units}u/${b.reach}</b>`).join(' · ')}</div></div>`;
+
+  const seg = [['Active (≤30 days)',nActive,'var(--mint)'],['Cooling (31–60)',nCool,'var(--amber)'],['Dormant (60+)',nDorm.length,'var(--coral)'],['Never ordered',never.length,'#8a93a6']];
+  const segTot = seg.reduce((a,x)=>a+x[1],0)||1;
+  const health = `<div class="glass rp-card"><h3>Studio health</h3><div class="rp-sub">Days since each studio last ordered</div>
+    <div class="rp-seg">${seg.filter(x=>x[1]).map(x=>`<div style="width:${x[1]/segTot*100}%;background:${x[2]}">${x[1]}</div>`).join('')}</div>
+    <div class="rp-leg">${seg.map(x=>`<span><i class="rp-dot" style="background:${x[2]}"></i>${x[0]}: <b>${x[1]}</b></span>`).join('')}</div></div>`;
+
+  const channelsCard = `<div class="glass rp-card"><h3>Where the money comes from</h3><div class="rp-sub">Studios vs online vs events</div>
+    ${rpBar('Studios', studioRev, total, `${money(studioRev)} ${pct(studioRev,total)}%`)}
+    ${rpBar('Online (Shopee/TikTok)', online.rev, total, `${money(online.rev)} ${pct(online.rev,total)}%`, true)}
+    ${rpBar('Events', event.rev, total, `${money(event.rev)} ${pct(event.rev,total)}%`)}
+    <div style="margin-top:10px;font-size:12px;color:var(--text-2);">Top 3 studios = <b>${pct(top3rev,studioRev)}%</b> of studio sales${top1?` · ${escapeHtml(top1.name)} alone = <b>${pct(top1.rev,studioRev)}%</b>`:''}</div></div>`;
+
+  const goalCard = `<div class="glass rp-card"><h3>The ${money(RP_GOAL)} / month goal</h3><div class="rp-sub">Where we are against it</div>
+    <div class="rp-big">${pct(avg3,RP_GOAL)}%</div>
+    <div class="rp-track" style="margin:10px 0;height:16px;"><div class="rp-fill" style="width:${Math.min(100,pct(avg3,RP_GOAL))}%"></div></div>
+    <ul class="rp-list">
+      <li>Last ${last3.length} full months averaged <b>${money(avg3)}</b> — gap to goal <b>${money(gap)}</b> per month</li>
+      <li>Average studio order is <b>${money(studioOnlyAov)}</b> → about <b>${extraOrders} extra orders every month</b> would close the gap</li>
+      <li>Only ${nActive} studios ordered in the last 30 days out of ${SL.length + never.length} on the books</li>
+    </ul></div>`;
+
+  // dormant list
+  const dormTop = nDorm.sort((a,b)=>b.rev-a.rev);
+  const dormCard = `<div class="glass rp-card"><h3>Studios not selling</h3><div class="rp-sub">No order in 60+ days (biggest past revenue first), plus studios that never ordered</div>
+    ${dormTop.slice(0,12).map(x=>rpBar(x.name, x.rev, dormTop[0]?dormTop[0].rev:1, `${x.ago}d ago · ${money(x.rev)}`, true)).join('') || '<div style="font-size:13px;color:var(--text-3)">None 🎉</div>'}
+    ${never.length?`<div style="margin-top:12px;font-size:12.5px;color:var(--text-2);">Never ordered in ${Y}: ${never.map(n=>`<b>${escapeHtml(n)}</b>`).join(', ')}</div>`:''}</div>`;
+
+  // ---- bullet insights ----
+  const topP = PL[0], topPunits = [...PL].sort((a,b)=>b.units-a.units)[0];
+  const widest = [...PL].sort((a,b)=>b.reach-a.reach)[0];
+  const lowReach = PL.filter(b=>b.reach <= Math.max(3,Math.floor(SL.length*0.2)) && b.units>=20);
+  const highValueLow = PL.filter(b=>b.rev/b.units>=300 && b.reach < SL.length*0.4);
+  const growth = shown.length>=2 ? (byM[lastM===curKey? shown[shown.length-2]:lastM]||0) : 0;
+  const lateH = shown.filter(k_=>k_>=Y+'-08').reduce((a,k_)=>a+(byM[k_]||0),0);
+  const stands = state.clients.filter(c=>c.standSize && invoicedNames.has(rpKey(c.name)));
+  const standRev = stands.reduce((a,c)=>a+(studios[rpKey(c.name)]?studios[rpKey(c.name)].rev:0),0);
+  const standAvg = stands.length? standRev/stands.length : 0;
+  const nonStand = SL.filter(x=>!stands.some(c=>rpKey(c.name)===x.name));
+  const nonStandAvg = nonStand.length? nonStand.reduce((a,x)=>a+x.rev,0)/nonStand.length : 0;
+  const teMix = top1 ? Object.entries(top1.prods).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id,u])=>{const p=productById(id);return `${p?p.name:id} (${u})`;}).join(', ') : '';
+  const oneOff = SL.filter(x=>x.n===1);
+  const li = arr => `<ul class="rp-list">${arr.filter(Boolean).map(t=>`<li>${t}</li>`).join('')}</ul>`;
+  const working = li([
+    `<b>Strong second half:</b> Aug–${monthLabel(lastM).split(' ')[0].slice(0,3)} brought ${money(lateH)} (${pct(lateH,total)}% of the year); best month ${monthLabel(best)} at ${money(byM[best]||0)}`,
+    top1 ? `<b>${escapeHtml(top1.name)}</b> is the engine: ${money(top1.rev)} from ${top1.n} orders (${top1.units} units). Their usual mix: ${escapeHtml(teMix)}` : '',
+    topP ? `<b>${escapeHtml(topP.name)}</b> is the #1 earner (${money(topP.rev)}, ${topP.units} units, ${topP.reach} studios)` : '',
+    topPunits && topPunits.id!==topP.id ? `<b>${escapeHtml(topPunits.name)}</b> moves the most units (${topPunits.units}) — an easy product to re-order` : '',
+    widest ? `<b>${escapeHtml(widest.name)}</b> has the widest reach — sold to ${widest.reach} studios` : '',
+    `<b>${pct(repeaters,SL.length)}%</b> of studios re-ordered at least once (${repeaters} of ${SL.length})`,
+    SL.length ? `<b>${SL.length} studios</b> placed orders in ${Y}; ${nActive} in the last 30 days` : '',
+    event.rev ? `One-off events can be big: ${money(event.rev)} from ${event.n} event order${event.n>1?'s':''}` : ''
+  ]);
+  const improve = li([
+    `<b>Goal gap:</b> best month is ${pct(byM[best]||0,RP_GOAL)}% of ${money(RP_GOAL)}; the last ${last3.length}-month average is ${money(avg3)}`,
+    top1 ? `<b>Concentration risk:</b> ${escapeHtml(top1.name)} = ${pct(top1.rev,studioRev)}% of studio sales; top 3 = ${pct(top3rev,studioRev)}%. If one slows down, the month drops hard` : '',
+    `<b>${oneOff.length} studios ordered only once</b> (${pct(oneOff.length,SL.length)}%) — first order is not turning into a habit`,
+    `<b>${nDorm.length} studios dormant</b> (60+ days) and <b>${never.length} on the books never ordered</b>`,
+    `<b>Online is tiny:</b> Shopee + TikTok = ${money(online.rev)} (${pct(online.rev,total)}% of sales)`,
+    lowReach.length ? `<b>Narrow reach:</b> ${lowReach.map(b=>`${escapeHtml(b.name)} (${b.units} units but only ${b.reach} studios)`).join(', ')}` : '',
+    highValueLow.length ? `<b>High-value, low-reach:</b> ${highValueLow.map(b=>`${escapeHtml(b.name)} (${b.reach} studios)`).join(', ')} — the products that earn most per unit are in few studios` : '',
+    PL.length ? `<b>Weakest sellers:</b> ${[...PL].slice(-3).reverse().map(b=>`${escapeHtml(b.name)} (${money(b.rev)})`).join(', ')}` : '',
+    unpaid.length ? `<b>Unpaid:</b> ${money(unpaidSum)} across ${unpaid.length} invoice${unpaid.length>1?'s':''}${unpaid.some(i=>i.date< todayStr.slice(0,7)+'-01')?' — some are older than this month':''}` : '',
+    stands.length ? `<b>Stands:</b> studios with a stand average ${money(standAvg)} vs ${money(nonStandAvg)} without — stands alone are not driving sales (${stands.length} studios have one)` : '',
+    `<b>Data quality:</b> invoice totals use today's product prices, so changing a price re-prices old invoices; duplicate client names (e.g. several "Trio Works", "Fomoso" vs "Famoso") split the history`
+  ]);
+  const actions = li([
+    `<b>Standing monthly order:</b> every studio that has bought twice gets a fixed re-order day (WhatsApp/LINE reminder at day 25–30 since last order). ${nActive+nCool} studios are active or cooling right now`,
+    `<b>Win back the dormant:</b> call the ${Math.min(5,dormTop.length)} biggest dormant studios first (${dormTop.slice(0,5).map(x=>escapeHtml(x.name)).join(', ')}) with a "restock your counter" offer`,
+    `<b>Copy the best studio:</b> ${top1?`offer other studios the ${escapeHtml(top1.name)} starter pack (${escapeHtml(teMix)})`:'build a standard starter pack'} and track which studios have it`,
+    `<b>Push the money products:</b> put ${highValueLow.length?escapeHtml(highValueLow.map(b=>b.name).join(' & ')):'the top-value products'} in every studio — each extra studio stocking it adds roughly ${topP?money(topP.rev/Math.max(1,topP.reach)):'—'} a year per product`,
+    `<b>Turn one-time buyers into repeat buyers:</b> follow up ${oneOff.length} single-order studios within 21 days of first order; give a small reorder bonus on order #2`,
+    `<b>Studio incentives:</b> tiered monthly targets per studio (e.g. order ${money(Math.round(studioOnlyAov*1.5/100)*100)}+ to unlock a free display unit or discount), and show each studio their own sales vs stock`,
+    `<b>Online at full RRP:</b> Website, Shopee and TikTok at RRP only (never trade price) — set a target (e.g. 10% of monthly revenue), run vouchers/bundles on Glow Kit and best sellers, sell the same kits studios push`,
+    `<b>Hit ${money(RP_GOAL)}/month:</b> need roughly ${extraOrders} more average orders per month. Example mix: +${Math.ceil(extraOrders/2)} re-activated dormant studios ordering monthly, +${Math.ceil(extraOrders/4)} new studios, and the rest from bigger baskets and online`,
+    `<b>Reduce risk:</b> grow the next 5 studios to half of ${top1?escapeHtml(top1.name):'the top studio'}'s monthly volume so no single studio is over 30% of sales`,
+    `<b>Cash &amp; data hygiene:</b> chase unpaid invoices monthly, merge duplicate client names, and freeze the price on each invoice so history stays accurate`,
+    `<b>2027 monthly milestones:</b> Q1 ${money(Math.round((avg3+(RP_GOAL-avg3)*0.33)/1000)*1000)} → Q2 ${money(Math.round((avg3+(RP_GOAL-avg3)*0.66)/1000)*1000)} → H2 ${money(RP_GOAL)}`
+  ]);
+
+  document.getElementById('rpBody').innerHTML = kpis + monthly +
+    `<div class="rp-grid2">${studioBars}${prodBars}</div>` +
+    `<div class="rp-grid2">${goalCard}${channelsCard}</div>` +
+    `<div class="rp-grid2">${health}${dormCard}</div>` +
+    `<div class="rp-grid2"><div class="glass rp-card"><h3>✅ What is working</h3>${working}</div><div class="glass rp-card"><h3 style="color:var(--coral)">⚠ What needs improvement</h3><div class="bad">${improve.replace('class="rp-list"','class="rp-list bad"')}</div></div></div>` +
+    `<div class="glass rp-card"><h3>🎯 Plan for 2027 — how we reach ${money(RP_GOAL)} / month</h3>${actions}</div>`;
+}
+document.getElementById('rpYear').addEventListener('change', renderReporting);
+document.querySelector('#sectionNav [data-section="reporting"]').addEventListener('click', renderReporting);
 document.querySelector('#sectionNav [data-section="feedback"]').addEventListener('click', loadFeedbackList);
 
 // ---------- Studio Map (3D columns on a real map; read-only, uses existing studio coordinates) ----------
