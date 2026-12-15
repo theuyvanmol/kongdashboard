@@ -5459,7 +5459,7 @@ function renderReporting(){
   const repeaters = SL.filter(x=>x.n>=2).length;
   const aovAll = inv.length ? total/inv.length : 0;
   const top1 = SL[0], top3rev = SL.slice(0,3).reduce((a,x)=>a+x.rev,0);
-  const PL = Object.values(prod).map(b=>({...b, reach:b.studios.size})).sort((a,b)=>b.rev-a.rev);
+  const PL = Object.values(prod).filter(b=>!/display/i.test(b.name)).map(b=>({...b, reach:b.studios.size})).sort((a,b)=>b.rev-a.rev);
   const unpaid = inv.filter(i=>!i.paid);
   const unpaidSum = unpaid.reduce((a,i)=>a+tot(i),0);
   const money = n=>fmtTHB(n);
@@ -5553,7 +5553,7 @@ function renderReporting(){
     `<b>${nDorm.length} studios dormant</b> (60+ days) and <b>${never.length} on the books never ordered</b>`,
     `<b>Online is tiny:</b> Shopee + TikTok = ${money(online.rev)} (${pct(online.rev,total)}% of sales)`,
     lowReach.length ? `<b>Narrow reach:</b> ${lowReach.map(b=>`${escapeHtml(b.name)} (${b.units} units but only ${b.reach} studios)`).join(', ')}` : '',
-    highValueLow.length ? `<b>High-value, low-reach:</b> ${highValueLow.map(b=>`${escapeHtml(b.name)} (${b.reach} studios)`).join(', ')} — the products that earn most per unit are in few studios` : '',
+    highValueLow.length ? `<b>High-value, low-reach:</b> ${highValueLow.map(b=>`${escapeHtml(b.name)} (${b.reach} ${b.reach===1?'studio':'studios'})`).join(', ')} — the products that earn most per unit are in few studios` : '',
     PL.length ? `<b>Weakest sellers:</b> ${[...PL].slice(-3).reverse().map(b=>`${escapeHtml(b.name)} (${money(b.rev)})`).join(', ')}` : '',
     unpaid.length ? `<b>Unpaid:</b> ${money(unpaidSum)} across ${unpaid.length} invoice${unpaid.length>1?'s':''}${unpaid.some(i=>i.date< todayStr.slice(0,7)+'-01')?' — some are older than this month':''}` : '',
     stands.length ? `<b>Stands:</b> studios with a stand average ${money(standAvg)} vs ${money(nonStandAvg)} without — stands alone are not driving sales (${stands.length} studios have one)` : '',
@@ -5563,11 +5563,11 @@ function renderReporting(){
     `<b>Standing monthly order:</b> every studio that has bought twice gets a fixed re-order day (WhatsApp/LINE reminder at day 25–30 since last order). ${nActive+nCool} studios are active or cooling right now`,
     `<b>Win back the dormant:</b> call the ${Math.min(5,dormTop.length)} biggest dormant studios first (${dormTop.slice(0,5).map(x=>escapeHtml(x.name)).join(', ')}) with a "restock your counter" offer`,
     `<b>Copy the best studio:</b> ${top1?`offer other studios the ${escapeHtml(top1.name)} starter pack (${escapeHtml(teMix)})`:'build a standard starter pack'} and track which studios have it`,
-    `<b>Push the money products:</b> put ${highValueLow.length?escapeHtml(highValueLow.map(b=>b.name).join(' & ')):'the top-value products'} in every studio — each extra studio stocking it adds roughly ${topP?money(topP.rev/Math.max(1,topP.reach)):'—'} a year per product`,
+    `<b>Push the money products:</b> put ${highValueLow.length?escapeHtml(highValueLow.map(b=>b.name).join(' & ')):'the top-value products'} in every studio — a studio that stocks one spends about ${highValueLow.length?highValueLow.map(b=>escapeHtml(b.name)+' '+money(b.rev/Math.max(1,b.reach))).join(', '):'—'} a year on it`,
     `<b>Turn one-time buyers into repeat buyers:</b> follow up ${oneOff.length} single-order studios within 21 days of first order; give a small reorder bonus on order #2`,
     `<b>Studio incentives:</b> tiered monthly targets per studio (e.g. order ${money(Math.round(studioOnlyAov*1.5/100)*100)}+ to unlock a free display unit or discount), and show each studio their own sales vs stock`,
     `<b>Online at full RRP:</b> Website, Shopee and TikTok at RRP only (never trade price) — set a target (e.g. 10% of monthly revenue), run vouchers/bundles on Glow Kit and best sellers, sell the same kits studios push`,
-    `<b>Hit ${money(RP_GOAL)}/month:</b> need roughly ${extraOrders} more average orders per month. Example mix: +${Math.ceil(extraOrders/2)} re-activated dormant studios ordering monthly, +${Math.ceil(extraOrders/4)} new studios, and the rest from bigger baskets and online`,
+    `<b>Hit ${money(RP_GOAL)}/month:</b> need roughly ${extraOrders} more average orders per month. Example mix: about +${Math.ceil(extraOrders/2)} orders from current and re-activated studios ordering more often, +${Math.ceil(extraOrders/4)} from new studios, and the rest from bigger baskets and online`,
     `<b>Reduce risk:</b> grow the next 5 studios to half of ${top1?escapeHtml(top1.name):'the top studio'}'s monthly volume so no single studio is over 30% of sales`,
     `<b>Cash &amp; data hygiene:</b> chase unpaid invoices monthly, merge duplicate client names, and freeze the price on each invoice so history stays accurate`,
     `<b>2027 monthly milestones:</b> Q1 ${money(Math.round((avg3+(RP_GOAL-avg3)*0.33)/1000)*1000)} → Q2 ${money(Math.round((avg3+(RP_GOAL-avg3)*0.66)/1000)*1000)} → H2 ${money(RP_GOAL)}`
